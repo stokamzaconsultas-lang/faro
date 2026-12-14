@@ -1,7 +1,7 @@
 # Faro
 
 Plataforma de chatbots de IA multiempresa para WhatsApp, Instagram y Messenger.
-Rust (axum) en Vercel + Supabase + Claude.
+Next.js 16 (TypeScript) en Vercel + Supabase + Claude. Estética basada en Kinora.
 
 - Especificación: [ESPECIFICACION.md](ESPECIFICACION.md)
 - Trámites de Meta: [TRAMITES_META.md](TRAMITES_META.md)
@@ -10,17 +10,17 @@ Rust (axum) en Vercel + Supabase + Claude.
 
 ```
 Meta ──webhook──▶ /api/webhook/meta ──▶ guarda el mensaje, responde 200
-                                    └─▶ wait_until: agrupa, Claude + herramientas, envía
+                                    └─▶ after(): agrupa, Claude + herramientas, envía
 Supabase pg_cron ─cada minuto─▶ /api/cron (recordatorios, señas, encuestas, seguimientos, campañas, temas)
-Panel (HTML + HTMX) ─▶ mismas funciones, login con Supabase Auth
+Panel (Server Components + Server Actions) ─▶ login con Supabase Auth
 ```
 
-- `api/index.rs`: única función de Vercel; `vercel.json` reescribe todas las rutas hacia ella.
-- `src/motor.rs`: ciclo de cada mensaje (recepción, agrupado, modo humano, envío).
-- `src/ia/`: prompt por capas, cliente de Claude, herramientas, MCP, voz.
-- `src/meta/`: WhatsApp Cloud API, Instagram y Messenger.
-- `src/web/`: panel.
-- `supabase/migrations/`: esquema (se aplica con `node scripts/migrar.mjs`).
+- `lib/motor.ts`: ciclo de cada mensaje (recepción, agrupado, modo humano, envío).
+- `lib/ia/`: prompt por capas, Claude (SDK oficial), herramientas, MCP, voz.
+- `lib/meta/`: WhatsApp Cloud API, Instagram y Messenger.
+- `lib/agenda.ts`, `lib/externos/`: turnos, Mercado Pago y tiendas online.
+- `app/e/[eid]/…`: panel de cada empresa; `app/api/…`: webhooks y cron.
+- `supabase/migrations/`: esquema (se aplica con `npm run migrar`).
 
 ## Variables de entorno (Vercel → Settings → Environment Variables)
 
@@ -40,9 +40,10 @@ Panel (HTML + HTMX) ─▶ mismas funciones, login con Supabase Auth
 ## Desarrollo local
 
 ```
+npm install
 cp .env.example .env      # completar
-node scripts/migrar.mjs   # aplica migraciones pendientes (usa SUPABASE_ACCESS_TOKEN)
-cargo run --bin dev       # http://localhost:3000
+npm run migrar            # aplica migraciones pendientes (usa SUPABASE_ACCESS_TOKEN)
+npm run dev               # http://localhost:3000
 ```
 
 Para recibir webhooks de Meta en local: `cloudflared tunnel --url http://localhost:3000`.

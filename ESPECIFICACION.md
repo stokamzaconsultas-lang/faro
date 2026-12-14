@@ -17,16 +17,16 @@ Principios:
 
 | Pieza | Tecnología | Rol |
 |---|---|---|
-| Lógica (backend + panel) | **Rust** (`vercel_runtime`, `tokio`, `reqwest`, `serde`, Askama) | Funciones serverless |
+| Lógica (backend + panel) | **TypeScript + Next.js 16** (SDK oficial de Anthropic, supabase-js) | Funciones serverless en Vercel |
 | Hosting | **Vercel** (Hobby → Pro al cobrar a clientes) | Webhooks, procesamiento, panel |
 | Base de datos | **Supabase Postgres** | Todos los datos |
 | Login | **Supabase Auth** | Usuarios del panel |
 | Archivos | **Supabase Storage** | Audios, imágenes, PDFs, catálogo |
 | Secretos | **Supabase Vault** | Tokens de Meta, API keys de integraciones |
-| Procesamiento en segundo plano | **`wait_until` de Vercel** | El webhook responde 200 y la respuesta del bot sigue en segundo plano |
+| Procesamiento en segundo plano | **`after()` de Next.js** | El webhook responde 200 y la respuesta del bot sigue en segundo plano |
 | Tareas programadas | **Supabase pg_cron + pg_net** | Llaman a /api/cron cada minuto (el cron de Vercel Hobby es solo diario) |
 | Tiempo real en el panel | **Supabase Realtime** | Bandeja en vivo |
-| Panel UI | **HTMX** + HTML servido por Rust, responsive y **PWA** | Celular y compu por igual |
+| Panel UI | **Server Components + Server Actions**, estética Kinora, responsive y **PWA** | Celular y compu por igual |
 | IA | **Claude** (Haiku por defecto, Sonnet u Opus por bot) | Respuestas, herramientas, visión, resúmenes |
 | Voz a texto | **Groq** (Whisper) | Transcribir audios |
 | Texto a voz | **ElevenLabs** | Responder con audio |
@@ -41,7 +41,7 @@ Meta (WA / IG) ──webhook──▶ [Vercel] /api/webhook
                               · descarta duplicados (meta_msg_id)
                               · resuelve canal → empresa → bot
                               · guarda el mensaje y responde 200 de inmediato
-                                      │ wait_until (sigue después de responder)
+                                      │ after() (sigue después de responder)
                                       ▼
                             [Vercel] misma función
                               · marca leído + "escribiendo..."
@@ -168,7 +168,7 @@ uso_costos (por empresa / día / proveedor)
 
 | # | Etapa | Resultado |
 |---|---|---|
-| 1 | Base: proyecto Rust en Vercel, Supabase (esquema, Auth, RLS), layout del panel y PWA | Login y ABM de empresas, usuarios y roles |
+| 1 | Base: proyecto Next.js en Vercel, Supabase (esquema, Auth, RLS), layout del panel y PWA | Login y ABM de empresas, usuarios y roles |
 | 2 | Configuración del bot por capas + plantillas + versiones + **probador** | Se crea un bot y se chatea con él en el panel |
 | 3 | WhatsApp: webhook, envío, agrupado, leído/escribiendo, burbujas, botones | **Stoka responde por WhatsApp** (número de prueba) |
 | 4 | Ficha del contacto + derivación + bandeja + copiloto + avisos | Atención humana completa |

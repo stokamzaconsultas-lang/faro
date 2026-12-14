@@ -8,6 +8,7 @@ use vercel_runtime::{AppState, Error, Request, Response, run, service_fn};
 #[tokio::main]
 async fn main() -> Result<(), Error> {
     let app = faro::App::desde_env()?;
+    app.registrar_url_publica().await;
     let router = faro::router(app);
 
     run(service_fn(move |req: Request, estado: AppState| {

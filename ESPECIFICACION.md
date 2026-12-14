@@ -23,7 +23,8 @@ Principios:
 | Login | **Supabase Auth** | Usuarios del panel |
 | Archivos | **Supabase Storage** | Audios, imágenes, PDFs, catálogo |
 | Secretos | **Supabase Vault** | Tokens de Meta, API keys de integraciones |
-| Disparadores y tareas programadas | **Supabase Database Webhooks + pg_cron + pg_net** | Reemplazan al worker y al cron (el cron de Vercel Hobby es solo diario) |
+| Procesamiento en segundo plano | **`wait_until` de Vercel** | El webhook responde 200 y la respuesta del bot sigue en segundo plano |
+| Tareas programadas | **Supabase pg_cron + pg_net** | Llaman a /api/cron cada minuto (el cron de Vercel Hobby es solo diario) |
 | Tiempo real en el panel | **Supabase Realtime** | Bandeja en vivo |
 | Panel UI | **HTMX** + HTML servido por Rust, responsive y **PWA** | Celular y compu por igual |
 | IA | **Claude** (Haiku por defecto, Sonnet u Opus por bot) | Respuestas, herramientas, visión, resúmenes |
@@ -40,9 +41,9 @@ Meta (WA / IG) ──webhook──▶ [Vercel] /api/webhook
                               · descarta duplicados (meta_msg_id)
                               · resuelve canal → empresa → bot
                               · guarda el mensaje y responde 200 de inmediato
-                                      │ Database Webhook (insert)
+                                      │ wait_until (sigue después de responder)
                                       ▼
-                            [Vercel] /api/procesar
+                            [Vercel] misma función
                               · marca leído + "escribiendo..."
                               · AGRUPADO: espera N s; si llegó otro mensaje del mismo contacto, sale (lo procesa el último)
                               · ¿conversación en modo humano? → solo genera la sugerencia del copiloto y sale

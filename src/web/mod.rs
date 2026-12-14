@@ -196,6 +196,24 @@ async fn cuenta_guardar(
     Ok(Html(ui::aviso_ok("Contraseña actualizada.").into_string()))
 }
 
+/// Tabla de horario semanal (dos franjas por día) para formularios; campos "{prefijo}{dia}_a1" etc.
+pub fn ui_horario(horario: &serde_json::Value, prefijo: &str) -> Markup {
+    const DIAS: [(&str, &str); 7] = [("lun", "Lunes"), ("mar", "Martes"), ("mie", "Miércoles"), ("jue", "Jueves"), ("vie", "Viernes"), ("sab", "Sábado"), ("dom", "Domingo")];
+    let franja = |dia: &str, i: usize, j: usize| horario[dia][i][j].as_str().unwrap_or_default().to_string();
+    html! {
+        div class="tabla-envoltorio" { table {
+            thead { tr { th { "Día" } th { "Turno 1" } th { "Turno 2" } } }
+            tbody { @for (k, nombre) in DIAS { tr {
+                td { (nombre) }
+                @for i in 0..2 { td { div class="fila" style="flex-wrap:nowrap" {
+                    input type="time" name={ (prefijo) (k) "_a" (i + 1) } value=(franja(k, i, 0)) style="width:auto";
+                    input type="time" name={ (prefijo) (k) "_c" (i + 1) } value=(franja(k, i, 1)) style="width:auto";
+                } } }
+            } } }
+        } }
+    }
+}
+
 // ---------- Helpers de permisos ----------
 
 pub fn exigir_ver(s: &Sesion, empresa: &str) -> Res<()> {

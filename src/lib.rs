@@ -47,6 +47,23 @@ impl App {
         Ok(Arc::new(Self { cfg, http, db, auth: auth::Cache::default() }))
     }
 
+    /// Al arrancar en Vercel, guarda la URL de producción en ajustes (la usa el cron de Supabase).
+    pub async fn registrar_url_publica(&self) {
+        let Some(url) = self.cfg.url_publica.clone() else { return };
+        if std::env::var("VERCEL_ENV").ok().as_deref() != Some("production") {
+            return;
+        }
+        let fila: Option<serde_json::Value> = self.db.tabla("ajustes").select("valor").eq("clave", "url_publica").uno().await.ok().flatten();
+        let guardada = fila.and_then(|f| f["valor"].as_str().map(str::to_string));
+        // Si alguien la fijó a mano (dominio propio), se respeta.
+        if guardada.is_none() {
+            let r = self.db.tabla("ajustes").eq("clave", "url_publica").actualizar(serde_json::json!({ "valor": url })).await;
+            if let Err(e) = r {
+                eprintln!("[ajustes] {e:#}");
+            }
+        }
+    }
+
     /// URL pública del deploy: la de la tabla ajustes manda; si no, la del entorno.
     pub async fn url_publica(&self) -> Option<String> {
         let v: Option<serde_json::Value> = self

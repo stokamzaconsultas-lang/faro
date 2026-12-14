@@ -212,6 +212,9 @@ pub async fn procesar(app: &Estado, conv_id: &str, mensaje_id: i64, real: bool) 
         }
     }
 
+    if real && comandos(app, &emisor, &empresa, &conv, &contacto, &msg).await? {
+        return Ok(());
+    }
     if real && responder_encuesta(app, &emisor, &empresa, &bot, &conv, &contacto, &msg).await? {
         return Ok(());
     }
@@ -321,6 +324,25 @@ pub async fn procesar(app: &Estado, conv_id: &str, mensaje_id: i64, real: bool) 
         derivar(app, &ctx.empresa, &ctx.conv, &ctx.contacto, &motivo, &resumen).await?;
     }
     Ok(())
+}
+
+/// Comandos del cliente: BAJA (deja de recibir campañas) y BORRAR MIS DATOS. Devuelve true si lo manejó.
+async fn comandos(app: &Estado, emisor: &Emisor<'_>, empresa: &Empresa, conv: &Conversacion, contacto: &Contacto, msg: &Mensaje) -> Result<bool> {
+    let texto = msg.texto.as_deref().unwrap_or_default().trim().to_uppercase();
+    match texto.trim_end_matches(['.', '!']) {
+        "BAJA" | "STOP" | "DESUSCRIBIR" => {
+            app.db.tabla("contactos").eq("id", &contacto.id).actualizar(json!({ "baja_marketing": true })).await?;
+            enviar_y_guardar(app, emisor, conv, contacto, &Salida::Texto("Listo, no vas a recibir más promociones. Podés seguir escribiéndonos cuando quieras.".into()), "bot", None).await?;
+            Ok(true)
+        }
+        "BORRAR MIS DATOS" => {
+            enviar_y_guardar(app, emisor, conv, contacto, &Salida::Texto("Recibimos tu pedido: eliminamos tus datos y el historial de esta conversación. ¡Gracias por escribirnos!".into()), "bot", None).await?;
+            crate::notificar::equipo(app, empresa, "Pedido de eliminación de datos", &format!("Se eliminaron los datos de {}", contacto.nombre_visible()), &format!("/e/{}", empresa.id)).await;
+            app.db.tabla("contactos").eq("id", &contacto.id).borrar().await?;
+            Ok(true)
+        }
+        _ => Ok(false),
+    }
 }
 
 /// Si el cliente responde 1-5 a una encuesta pendiente, la registra y contesta. Devuelve true si la manejó.

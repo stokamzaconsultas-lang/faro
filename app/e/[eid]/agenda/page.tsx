@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Formulario } from "@/components/Formulario";
 import { SelectAuto } from "@/components/SelectAuto";
 import { Cabecera, Chip, Vacio } from "@/components/ui";
+import { VACIO } from "@/lib/imagenes";
 import * as agenda from "@/lib/agenda";
 import { exigir, puedeAdministrar, puedeOperar } from "@/lib/auth";
 import { db, q } from "@/lib/db";
@@ -60,7 +61,7 @@ export default async function Agenda({ params, searchParams }: { params: Promise
           Todavía no hay servicios. {puedeAdministrar(s, eid) && <Link href={`/e/${eid}/agenda/config`}>Cargá servicios y profesionales</Link>} para que el bot pueda dar turnos.
         </div>
       )}
-      {porDia.size === 0 && <Vacio icono={CalendarDays} titulo="Sin turnos en estas dos semanas">Cuando el bot o el equipo reserven, aparecen acá.</Vacio>}
+      {porDia.size === 0 && <Vacio icono={CalendarDays} titulo="Sin turnos en estas dos semanas" imagen={VACIO.agenda}>Cuando el bot o el equipo reserven, aparecen acá.</Vacio>}
       {[...porDia.entries()].map(([dia, ts]) => (
         <div className="dia" key={dia}>
           <h3>{DIAS[partes(localAUtc(dia, "12:00", tz), tz).diaSemana]} {dia.slice(8, 10)}/{dia.slice(5, 7)}</h3>

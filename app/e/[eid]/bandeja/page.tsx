@@ -5,6 +5,7 @@ import { Burbuja } from "@/components/Burbuja";
 import { Compositor, ScrollAlFinal } from "@/components/Chat";
 import { Formulario } from "@/components/Formulario";
 import { Cabecera, Chip, Vacio } from "@/components/ui";
+import { VACIO } from "@/lib/imagenes";
 import { exigir, puedeOperar } from "@/lib/auth";
 import { db, q, urlFirmada, urlPublicaArchivo } from "@/lib/db";
 import * as motor from "@/lib/motor";
@@ -71,7 +72,7 @@ export default async function Bandeja({ params, searchParams }: { params: Promis
       </div>
       <div className={`bandeja${cid ? " con-chat" : ""}`}>
         <div className="lista-chats">
-          {convs.length === 0 && <Vacio icono={MessagesSquare} titulo="No hay chats acá">Cuando te escriban, aparecen en esta lista.</Vacio>}
+          {convs.length === 0 && <Vacio icono={MessagesSquare} titulo="No hay chats acá" imagen={VACIO.bandeja}>Cuando te escriban, aparecen en esta lista.</Vacio>}
           {convs.map((c) => {
             const ct = c.contactos ?? {};
             return (
@@ -98,7 +99,7 @@ export default async function Bandeja({ params, searchParams }: { params: Promis
             <PanelChat eid={eid} cid={cid} tz={tz} puede={puedeOperar(s, eid)} volver={qs("")} />
           ) : (
             <div style={{ margin: "auto", padding: 24 }}>
-              <Vacio icono={Inbox} titulo="Elegí un chat">Vas a ver la conversación, la ficha del cliente y las sugerencias de la IA.</Vacio>
+              <Vacio icono={Inbox} titulo="Elegí un chat" imagen={VACIO.bandeja}>Vas a ver la conversación, la ficha del cliente y las sugerencias de la IA.</Vacio>
             </div>
           )}
         </div>

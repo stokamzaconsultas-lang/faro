@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Formulario } from "@/components/Formulario";
 import { SelectAuto } from "@/components/SelectAuto";
 import { Cabecera, Chip, Vacio } from "@/components/ui";
+import { VACIO } from "@/lib/imagenes";
 import { exigir, puedeOperar } from "@/lib/auth";
 import { db, q } from "@/lib/db";
 import { dinero } from "@/lib/formato";
@@ -32,7 +33,7 @@ export default async function Pedidos({ params, searchParams }: { params: Promis
         ))}
       </div>
       {pedidos.length === 0 ? (
-        <Vacio icono={ShoppingBag} titulo="No hay pedidos acá">Activá “Tomar pedidos” en el bot y cargá el catálogo.</Vacio>
+        <Vacio icono={ShoppingBag} titulo="No hay pedidos acá" imagen={VACIO.pedidos}>Activá “Tomar pedidos” en el bot y cargá el catálogo.</Vacio>
       ) : (
         <div className="grilla">
           {pedidos.map((p) => (

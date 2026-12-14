@@ -4,6 +4,7 @@ import { Burbuja } from "@/components/Burbuja";
 import { Compositor, ScrollAlFinal } from "@/components/Chat";
 import { Formulario } from "@/components/Formulario";
 import { Cabecera, Vacio } from "@/components/ui";
+import { VACIO, avatarBot } from "@/lib/imagenes";
 import { exigir } from "@/lib/auth";
 import { db, q, rpc } from "@/lib/db";
 import { MODELOS } from "@/lib/ia/claude";
@@ -53,7 +54,7 @@ export default async function EditorBot({ params }: { params: Promise<{ eid: str
 
   return (
     <>
-      <Cabecera icono={IconoBot} titulo={b.nombre} sub={`${b.nombre_asistente} · versión ${b.version}`} tono="#8b5cf6" />
+      <Cabecera icono={IconoBot} titulo={b.nombre} sub={`${b.nombre_asistente} · versión ${b.version}`} tono="#8b5cf6" imagen={avatarBot(b.id)} />
       <div style={{ display: "grid", gap: 20, gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 440px), 1fr))", alignItems: "start" }}>
         <Formulario accion={acc.guardar.bind(null, eid, bid)}>
           <Seccion titulo="1. Identidad" abierta>
@@ -164,7 +165,7 @@ export default async function EditorBot({ params }: { params: Promise<{ eid: str
           <p className="ayuda">Chateá con el bot como si fueras un cliente. Usa la configuración guardada.</p>
           <div className="probador">
             <div className="mensajes" id="probador">
-              {mensajes.length === 0 && <Vacio icono={FlaskConical} titulo="Escribí algo para empezar">Probá preguntas reales de tus clientes.</Vacio>}
+              {mensajes.length === 0 && <Vacio icono={FlaskConical} titulo="Escribí algo para empezar" imagen={VACIO.bots}>Probá preguntas reales de tus clientes.</Vacio>}
               {mensajes.map((m) => <Burbuja key={m.id} m={m} tz={emp.zona_horaria} />)}
             </div>
             <ScrollAlFinal id="probador" dependencia={mensajes.length} />

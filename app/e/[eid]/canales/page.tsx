@@ -2,6 +2,7 @@ import { RadioTower } from "lucide-react";
 import { Formulario } from "@/components/Formulario";
 import { SelectAuto } from "@/components/SelectAuto";
 import { Cabecera, Chip, Vacio } from "@/components/ui";
+import { VACIO } from "@/lib/imagenes";
 import { exigir } from "@/lib/auth";
 import { config } from "@/lib/config";
 import { USOS_PLANTILLA } from "@/lib/constantes";
@@ -35,7 +36,7 @@ export default async function Canales({ params }: { params: Promise<{ eid: strin
       <div className="alerta info">
         <b>Datos para Meta (Webhooks):</b> URL <code>{url ?? "https://TU-DOMINIO.vercel.app"}/api/webhook/meta</code> · token de verificación <code>{config.metaVerifyToken ?? "(configurá META_VERIFY_TOKEN)"}</code> · suscribí <code>messages</code> (y en Instagram también <code>comments</code>).
       </div>
-      {canales.length === 0 && <Vacio icono={RadioTower} titulo="Todavía no conectaste canales">Seguí la guía de Meta y cargá el ID y el token acá abajo.</Vacio>}
+      {canales.length === 0 && <Vacio icono={RadioTower} titulo="Todavía no conectaste canales" imagen={VACIO.canales}>Seguí la guía de Meta y cargá el ID y el token acá abajo.</Vacio>}
       {canales.map((c) => (
         <div key={c.id} className="tarjeta">
           <Formulario accion={acc.actualizar.bind(null, eid, c.id)} className="pila">

@@ -1,12 +1,17 @@
 // Componentes de presentación compartidos (servidor).
 import type { LucideIcon } from "lucide-react";
 
-export function Cabecera({ icono: Icono, titulo, sub, tono, children }: { icono: LucideIcon; titulo: string; sub?: string; tono?: string; children?: React.ReactNode }) {
+export function Cabecera({ icono: Icono, titulo, sub, tono, imagen, children }: { icono: LucideIcon; titulo: string; sub?: string; tono?: string; imagen?: string; children?: React.ReactNode }) {
   return (
     <header className="cabecera" style={tono ? ({ "--tono": tono } as React.CSSProperties) : undefined}>
-      <div className="cabecera-ico">
-        <Icono />
-      </div>
+      {imagen ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img className="cabecera-avatar" src={imagen} alt="" />
+      ) : (
+        <div className="cabecera-ico">
+          <Icono />
+        </div>
+      )}
       <div>
         <h1>{titulo}</h1>
         {sub && <p>{sub}</p>}
@@ -16,12 +21,17 @@ export function Cabecera({ icono: Icono, titulo, sub, tono, children }: { icono:
   );
 }
 
-export function Vacio({ icono: Icono, titulo, children }: { icono: LucideIcon; titulo: string; children?: React.ReactNode }) {
+export function Vacio({ icono: Icono, titulo, imagen, children }: { icono: LucideIcon; titulo: string; imagen?: string; children?: React.ReactNode }) {
   return (
-    <div className="vacio">
-      <div className="vacio-ico">
-        <Icono />
-      </div>
+    <div className={`vacio${imagen ? " con-imagen" : ""}`}>
+      {imagen ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img className="vacio-img" src={imagen} alt="" loading="lazy" />
+      ) : (
+        <div className="vacio-ico">
+          <Icono />
+        </div>
+      )}
       <b>{titulo}</b>
       {children && <div style={{ maxWidth: "46ch" }}>{children}</div>}
     </div>

@@ -5,6 +5,7 @@ import { Cabecera, Chip } from "@/components/ui";
 import { exigir } from "@/lib/auth";
 import { db, q } from "@/lib/db";
 import { PLANTILLAS } from "@/lib/plantillas";
+import { avatarBot, portadaPlantilla } from "@/lib/imagenes";
 import type { Bot } from "@/lib/tipos";
 import { crear, duplicar } from "./acciones";
 
@@ -24,9 +25,15 @@ export default async function Bots({ params }: { params: Promise<{ eid: string }
         {bots.map((b) => {
           const cs = canales.filter((c) => c.bot_id === b.id).map((c) => `${c.nombre} (${c.tipo})`);
           return (
-            <div key={b.id} className="tarjeta interactiva" style={{ margin: 0 }}>
+            <div key={b.id} className="tarjeta interactiva" style={{ margin: 0, overflow: "hidden" }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className="portada" src={portadaPlantilla(b.plantilla)} alt="" loading="lazy" />
               <div className="fila entre">
-                <h2 style={{ margin: 0 }}>{b.nombre}</h2>
+                <div className="fila" style={{ flexWrap: "nowrap" }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img className="avatar-bot" src={avatarBot(b.id)} alt="" />
+                  <h2 style={{ margin: 0 }}>{b.nombre}</h2>
+                </div>
                 {b.activo ? <Chip tipo="ok">activo</Chip> : <Chip tipo="error">pausado</Chip>}
               </div>
               <p className="suave" style={{ margin: "6px 0" }}>
@@ -46,7 +53,7 @@ export default async function Bots({ params }: { params: Promise<{ eid: string }
             </div>
           );
         })}
-        <div className="tarjeta" style={{ margin: 0 }}>
+        <div className="tarjeta" style={{ margin: 0, gridColumn: "1 / -1" }}>
           <h2>
             <Plus size={18} style={{ verticalAlign: -3 }} /> Nuevo bot
           </h2>
@@ -55,14 +62,19 @@ export default async function Bots({ params }: { params: Promise<{ eid: string }
               Nombre interno
               <input name="nombre" required placeholder="Ej: Ventas Instagram" />
             </label>
-            <label>
-              Plantilla
-              <select name="plantilla">
-                {PLANTILLAS.map(([v, t]) => (
-                  <option key={v} value={v}>{t}</option>
+            <div className="pila" style={{ gap: 8 }}>
+              <span style={{ fontWeight: 500, fontSize: 13.5 }}>Plantilla</span>
+              <div className="plantillas-grid">
+                {PLANTILLAS.map(([v, txt], i) => (
+                  <label key={v} className="plantilla-op">
+                    <input type="radio" name="plantilla" value={v} defaultChecked={i === 0} />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={portadaPlantilla(v)} alt="" loading="lazy" />
+                    <span>{txt}</span>
+                  </label>
                 ))}
-              </select>
-            </label>
+              </div>
+            </div>
             <button className="btn">Crear</button>
           </Formulario>
         </div>

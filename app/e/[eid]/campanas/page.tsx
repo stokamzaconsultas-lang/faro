@@ -1,6 +1,7 @@
 import { Megaphone } from "lucide-react";
 import { Formulario } from "@/components/Formulario";
 import { Cabecera, Chip, Vacio } from "@/components/ui";
+import { VACIO } from "@/lib/imagenes";
 import { exigir } from "@/lib/auth";
 import { db, q } from "@/lib/db";
 import * as motor from "@/lib/motor";
@@ -24,7 +25,7 @@ export default async function Campanas({ params }: { params: Promise<{ eid: stri
       <Cabecera icono={Megaphone} titulo="Campañas" sub="Mensajes masivos por WhatsApp con plantillas aprobadas por Meta." tono="#e11d48" />
       <div className="alerta aviso">Meta cobra cada mensaje de plantilla de marketing. Solo se envía a quienes no pidieron la baja: si alguien responde BAJA, deja de recibirlas.</div>
       {plantillas.length === 0 ? (
-        <Vacio icono={Megaphone} titulo="No hay plantillas aprobadas">Creálas en el Administrador de WhatsApp de Meta y traelas desde Canales.</Vacio>
+        <Vacio icono={Megaphone} titulo="No hay plantillas aprobadas" imagen={VACIO.campanas}>Creálas en el Administrador de WhatsApp de Meta y traelas desde Canales.</Vacio>
       ) : (
         <details className="bloque" open>
           <summary>Nueva campaña</summary>

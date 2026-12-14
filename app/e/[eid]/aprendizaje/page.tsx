@@ -2,6 +2,7 @@ import { CheckCircle2, GraduationCap, Play, XCircle } from "lucide-react";
 import Link from "next/link";
 import { Formulario } from "@/components/Formulario";
 import { Cabecera, Vacio } from "@/components/ui";
+import { VACIO } from "@/lib/imagenes";
 import { exigir } from "@/lib/auth";
 import { db, q } from "@/lib/db";
 import type { Bot } from "@/lib/tipos";
@@ -23,7 +24,7 @@ export default async function Aprendizaje({ params }: { params: Promise<{ eid: s
       <Cabecera icono={GraduationCap} titulo="Aprendizaje" sub="Lo que el bot no supo responder y las pruebas para que no se rompa nada." tono="#14b8a6" />
       <h2>Preguntas que el bot no supo responder</h2>
       <p className="suave">Escribí la respuesta una vez y se agrega a la información del bot: la próxima vez la sabe.</p>
-      {pendientes.length === 0 && <Vacio icono={GraduationCap} titulo="No hay preguntas pendientes 🎉" />}
+      {pendientes.length === 0 && <Vacio icono={GraduationCap} titulo="No hay preguntas pendientes 🎉" imagen={VACIO.aprendizaje}>Cuando el bot no sepa algo, la pregunta aparece acá para que se la enseñes.</Vacio>}
       <div className="pila">
         {pendientes.map((p) => (
           <div key={p.id} className="tarjeta compacta pila">

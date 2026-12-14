@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Formulario } from "@/components/Formulario";
 import { SelectAuto } from "@/components/SelectAuto";
 import { Cabecera, Chip, Vacio } from "@/components/ui";
+import { VACIO } from "@/lib/imagenes";
 import { exigir, puedeOperar } from "@/lib/auth";
 import { db, q } from "@/lib/db";
 import * as motor from "@/lib/motor";
@@ -32,7 +33,7 @@ export default async function Leads({ params, searchParams }: { params: Promise<
         <SelectAuto name="puntaje" defaultValue={puntaje} opciones={[["", "Todos los puntajes"], ["caliente", "caliente"], ["tibio", "tibio"], ["frio", "frío"]]} />
       </form>
       {leads.length === 0 ? (
-        <Vacio icono={Star} titulo="Todavía no hay leads">El bot los guarda cuando alguien muestra interés concreto.</Vacio>
+        <Vacio icono={Star} titulo="Todavía no hay leads" imagen={VACIO.leads}>El bot los guarda cuando alguien muestra interés concreto.</Vacio>
       ) : (
         <div className="tabla">
           <table>

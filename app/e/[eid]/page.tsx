@@ -1,6 +1,7 @@
-import { AlertTriangle, CalendarCheck, Clock, Flame, LayoutGrid, MessagesSquare, ShoppingBag, Sparkles, Star, Wallet } from "lucide-react";
+import { AlertTriangle, CalendarCheck, Clock, Flame, MessagesSquare, ShoppingBag, Sparkles, Star, Wallet } from "lucide-react";
 import Link from "next/link";
-import { Cabecera, Kpi, Vacio } from "@/components/ui";
+import { Kpi, Vacio } from "@/components/ui";
+import { VACIO } from "@/lib/imagenes";
 import { exigir, puedeAdministrar } from "@/lib/auth";
 import { db, q, rpc } from "@/lib/db";
 import { dinero } from "@/lib/formato";
@@ -28,15 +29,21 @@ export default async function InicioEmpresa({ params, searchParams }: { params: 
 
   return (
     <>
-      <Cabecera icono={LayoutGrid} titulo={emp.nombre} sub="Cómo viene la atención de tu negocio.">
-        <div className="pestanas" style={{ margin: 0 }}>
-          {[7, 30, 90].map((d) => (
-            <Link key={d} href={`/e/${eid}?dias=${d}`} className={d === dias ? "activa" : ""}>
-              {d} días
-            </Link>
-          ))}
+      <section className="bienvenida" style={{ "--imagen": "url(/img/bienvenida.jpg)" } as React.CSSProperties}>
+        <small style={{ fontWeight: 600, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--primario-hondo)" }}>Hola{s.nombre ? `, ${s.nombre}` : ""}</small>
+        <h1>{emp.nombre}</h1>
+        <p>Así viene la atención de tu negocio en los últimos {dias} días.</p>
+        <div className="fila">
+          <div className="pestanas" style={{ margin: 0 }}>
+            {[7, 30, 90].map((d) => (
+              <Link key={d} href={`/e/${eid}?dias=${d}`} className={d === dias ? "activa" : ""}>
+                {d} días
+              </Link>
+            ))}
+          </div>
+          <Link className="btn primario chico" href={`/e/${eid}/bandeja`}>Ir a la bandeja</Link>
         </div>
-      </Cabecera>
+      </section>
 
       {(canales.count ?? 0) === 0 && puedeAdministrar(s, eid) && (
         <div className="alerta info">
@@ -87,7 +94,7 @@ export default async function InicioEmpresa({ params, searchParams }: { params: 
         <section className="tarjeta">
           <h2>Últimos avisos</h2>
           {avisos.length === 0 ? (
-            <Vacio icono={Sparkles} titulo="Todo tranquilo">Acá vas a ver derivaciones, leads calientes y pedidos nuevos.</Vacio>
+            <Vacio icono={Sparkles} titulo="Todo tranquilo" imagen={VACIO.avisos}>Acá vas a ver derivaciones, leads calientes y pedidos nuevos.</Vacio>
           ) : (
             avisos.map((a) => (
               <div key={a.id} style={{ padding: "10px 0", borderBottom: "1px solid var(--linea)" }}>

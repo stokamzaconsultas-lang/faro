@@ -1,6 +1,7 @@
 import { Package, RefreshCw } from "lucide-react";
 import { Formulario } from "@/components/Formulario";
-import { Cabecera, Chip } from "@/components/ui";
+import { Cabecera, Chip, Vacio } from "@/components/ui";
+import { VACIO } from "@/lib/imagenes";
 import { exigir } from "@/lib/auth";
 import { db, q } from "@/lib/db";
 import * as motor from "@/lib/motor";
@@ -73,6 +74,7 @@ export default async function Catalogo({ params }: { params: Promise<{ eid: stri
         <div className="cuerpo"><FormProducto eid={eid} categorias={categorias} moneda={emp.moneda} /></div>
       </details>
       <h2>Productos ({productos.length})</h2>
+      {productos.length === 0 && <Vacio icono={Package} titulo="Todavía no hay productos" imagen={VACIO.catalogo}>Cargalos arriba o importalos desde tu tienda online en Integraciones.</Vacio>}
       <div className="pila">
         {productos.map((p) => (
           <div key={p.id} className="pila" style={{ gap: 4 }}>

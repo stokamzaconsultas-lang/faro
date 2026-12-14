@@ -7,15 +7,38 @@ edition = "2024"
 path = "src/lib.rs"
 
 [dependencies]
-tokio = { version = "1", features = ["full"] }
-vercel_runtime = { version = "2" }
+anyhow = "1"
+axum = { version = "0.8", features = ["macros", "multipart"] }
+base64 = "0.22"
+bytes = "1"
+chrono = { version = "0.4", features = ["serde"] }
+chrono-tz = "0.10"
+dotenvy = "0.15"
+futures = "0.3"
+hex = "0.4"
+hmac = "0.12"
+http-body-util = "0.1"
+maud = { version = "0.27", features = ["axum"] }
+rand = "0.9"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "multipart"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
+sha2 = "0.10"
+tokio = { version = "1", features = ["full"] }
+tower = { version = "0.5", features = ["util"] }
+urlencoding = "2"
+uuid = { version = "1", features = ["serde", "v4"] }
+vercel_runtime = { version = "2" }
 
-# Cada función de Vercel es un binario en api/
+# Una sola función de Vercel atiende todas las rutas (ver vercel.json).
 [[bin]]
-name = "health"
-path = "api/health.rs"
+name = "index"
+path = "api/index.rs"
+
+# Servidor local de desarrollo: cargo run --bin dev
+[[bin]]
+name = "dev"
+path = "src/bin/dev.rs"
 
 [profile.release]
 codegen-units = 1

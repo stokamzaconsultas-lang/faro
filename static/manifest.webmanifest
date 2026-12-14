@@ -1,0 +1,13 @@
+{
+  "name": "Faro",
+  "short_name": "Faro",
+  "description": "Chats, leads y turnos de tu negocio",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b3d6e",
+  "theme_color": "#0b3d6e",
+  "lang": "es",
+  "icons": [
+    { "src": "/icono.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

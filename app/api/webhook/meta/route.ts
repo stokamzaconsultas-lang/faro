@@ -21,8 +21,10 @@ export function GET(req: NextRequest) {
 function firmaValida(firma: string | null, cuerpo: string): boolean {
   const secretos = [config.metaAppSecret, config.instagramAppSecret].filter(Boolean) as string[];
   if (!secretos.length) {
-    console.warn("[webhook] ATENCIÓN: sin META_APP_SECRET, no se valida la firma");
-    return true;
+    // Solo en desarrollo se aceptan mensajes sin firma; en producción cualquiera podría falsificarlos.
+    const permitido = process.env.NODE_ENV !== "production";
+    console.warn(`[webhook] falta META_APP_SECRET: ${permitido ? "no se valida la firma" : "se rechaza el mensaje"}`);
+    return permitido;
   }
   const recibida = Buffer.from(firma?.replace(/^sha256=/, "") ?? "", "hex");
   return secretos.some((s) => {

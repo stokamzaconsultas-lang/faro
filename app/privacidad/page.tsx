@@ -5,7 +5,11 @@ export const metadata = { title: "Política de privacidad" };
 export default function Privacidad() {
   return (
     <Legal titulo="Política de privacidad de Faro">
-      <p>Faro es una plataforma operada por Stoka que permite a empresas atender a sus clientes por WhatsApp, Instagram y Messenger con un asistente virtual y su equipo humano.</p>
+      <p>
+        Faro es una plataforma{process.env.OPERADOR_NOMBRE ? ` operada por ${process.env.OPERADOR_NOMBRE}` : ""} que permite a empresas atender a sus clientes por WhatsApp, Instagram y Messenger con
+        un asistente virtual y su equipo humano.
+        {process.env.OPERADOR_EMAIL && <> Contacto: <a href={`mailto:${process.env.OPERADOR_EMAIL}`}>{process.env.OPERADOR_EMAIL}</a>.</>}
+      </p>
       <h2>Qué datos tratamos</h2>
       <ul>
         <li>Datos de contacto que la plataforma de mensajería comparte: nombre de perfil, número de teléfono o identificador de usuario.</li>

@@ -2,14 +2,14 @@
 
 > Plataforma de chatbots de IA multiempresa para WhatsApp e Instagram.
 
-> Estado: borrador para revisión · Fecha: 2026-12-14 · Piloto: **Stoka**
+> Estado: borrador para revisión · Fecha: 2026-12-14
 
 ## 1. Visión
 
 Plataforma propia para crear y operar chatbots de IA en **WhatsApp e Instagram** (más adelante web, Messenger, Telegram y email) para muchas empresas a la vez. Cada empresa tiene uno o más bots **totalmente configurables** (tono, reglas, conocimiento, herramientas), un equipo que atiende cuando el bot deriva, y módulos de negocio: leads, turnos, pedidos, campañas y métricas.
 
 Principios:
-- **Todo configurable desde el panel, nada programado a medida.** Stoka es un cliente más, con un bot igual a los demás.
+- **Producto general:** sirve para cualquier empresa y rubro; nada programado a medida para un cliente.
 - **El bot solo habla del negocio y no inventa.** Si no sabe, deriva o toma el dato.
 - **Costo cero de infraestructura mientras se desarrolla.** Solo se paga la IA por uso.
 
@@ -158,7 +158,7 @@ uso_costos (por empresa / día / proveedor)
 
 ## 7. Meta: requisitos y políticas
 
-- Portfolio comercial **de Stoka** + app de tipo Business + **verificación del negocio con los datos de Stoka**. La política de privacidad y los términos se publican en el dominio de Vercel de la plataforma.
+- Portfolio comercial **de la empresa que opera Faro** + app de tipo Business + **verificación del negocio**. La política de privacidad y los términos se publican en el dominio de Vercel de la plataforma.
 - Permisos (App Review con video): `whatsapp_business_messaging`, `whatsapp_business_management`, `instagram_business_manage_messages`, `instagram_business_manage_comments`.
 - Cada cliente comparte su cuenta de WhatsApp Business con tu portfolio y se usa un usuario del sistema con token permanente. *Embedded Signup* y la **coexistencia** (el cliente sigue usando su app de WhatsApp Business en el mismo número) quedan para después, porque requieren ser Tech Provider.
 - **Política de IA de WhatsApp**: Meta prohíbe los asistentes de IA de uso general. Nuestros bots cumplen porque se limitan al negocio.
@@ -170,9 +170,9 @@ uso_costos (por empresa / día / proveedor)
 |---|---|---|
 | 1 | Base: proyecto Next.js en Vercel, Supabase (esquema, Auth, RLS), layout del panel y PWA | Login y ABM de empresas, usuarios y roles |
 | 2 | Configuración del bot por capas + plantillas + versiones + **probador** | Se crea un bot y se chatea con él en el panel |
-| 3 | WhatsApp: webhook, envío, agrupado, leído/escribiendo, burbujas, botones | **Stoka responde por WhatsApp** (número de prueba) |
+| 3 | WhatsApp: webhook, envío, agrupado, leído/escribiendo, burbujas, botones | **Un bot responde por WhatsApp** (número de prueba) |
 | 4 | Ficha del contacto + derivación + bandeja + copiloto + avisos | Atención humana completa |
-| 5 | Leads + herramientas personalizadas + MCP + webhooks + Sheets | **Piloto Stoka completo** |
+| 5 | Leads + herramientas personalizadas + MCP + webhooks + Sheets | **Primer cliente piloto completo** |
 | 6 | Multimedia: audios, imágenes, PDFs, envío de archivos, respuesta en audio | |
 | 7 | Instagram: DMs, historias, menciones, comentarios, comentario → DM | |
 | 8 | Agenda y turnos con seña, recordatorios y lista de espera | |
@@ -195,4 +195,4 @@ Nombre: **Faro** (pendiente chequear marca en INPI / INAPI).
 
 Países: **Argentina** primero y **Chile** después. Multimoneda (ARS / CLP) y zona horaria por empresa desde el inicio; Mercado Pago opera en ambos.
 
-Resuelto: voz a texto con Groq · señas con Mercado Pago · el bot de Stoka es uno más, sin 3D · dominio de Vercel · Meta con el portfolio de Stoka.
+Resuelto: voz a texto con Groq · señas con Mercado Pago · dominio de Vercel · Meta con el portfolio de la empresa que opera Faro.

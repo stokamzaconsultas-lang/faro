@@ -53,7 +53,7 @@ export function plantilla(rubro: string, empresa: string): Record<string, any> {
     b2b: [
       "Atendés consultas de empresas. Entendé la necesidad (empresa, rubro, tamaño del proyecto, plazos, ubicación) y calificá el lead. Ofrecé coordinar una reunión con el equipo comercial. No des presupuestos cerrados: eso lo hace el equipo.",
       ["presupuestos y precios finales", "condiciones contractuales"],
-      [{ cliente: "Necesito automatizar mi depósito", bot: "¡Buenísimo! Para orientarte mejor: ¿qué tipo de mercadería manejan y de cuántos m² es el depósito aproximadamente?" }],
+      [{ cliente: "Quería cotizar sus servicios para mi empresa", bot: "¡Buenísimo! Para orientarte mejor: ¿a qué se dedica tu empresa y qué necesitás resolver?" }],
       "Qué hacemos:\nSoluciones / productos:\nZonas donde trabajamos:\nCasos de éxito:",
       {},
     ],

@@ -393,3 +393,7 @@ details.bloque > .cuerpo { padding: 18px 20px 20px; display: flex; flex-directio
   .login-texto { display: none; }
   .login-flotante { justify-self: center; max-width: 440px; padding: 26px; }
 }
+
+/* Riel: sigue scrolleando en pantallas bajas, pero sin barra visible. */
+.riel { scrollbar-width: none; -ms-overflow-style: none; }
+.riel::-webkit-scrollbar { display: none; }

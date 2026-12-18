@@ -83,6 +83,25 @@ export class Emisor {
     return null;
   }
 
+  /** Envía un archivo por link. En Instagram/Messenger el texto va en un mensaje aparte. */
+  async archivo(contacto: Contacto, tipo: "imagen" | "audio" | "video" | "documento", url: string, nombre: string, texto: string): Promise<string | null> {
+    const para = contacto.id_externo;
+    if (this.wa) {
+      if (tipo === "imagen") return this.wa.imagen(para, url, texto || undefined);
+      if (tipo === "video") return this.wa.video(para, url, texto || undefined);
+      if (tipo === "documento") return this.wa.documento(para, url, nombre, texto || undefined);
+      const id = await this.wa.audioLink(para, url);
+      if (texto) await this.wa.texto(para, texto);
+      return id;
+    }
+    if (this.meta) {
+      const id = await this.meta.adjunto(para, { imagen: "image", audio: "audio", video: "video", documento: "file" }[tipo], url);
+      if (texto) await this.meta.texto(para, texto);
+      return id;
+    }
+    return null;
+  }
+
   async enviar(contacto: Contacto, s: Salida): Promise<string | null> {
     const para = contacto.id_externo;
     if (this.wa) {
@@ -137,14 +156,21 @@ export async function recibir(e: Entrante): Promise<(() => Promise<void>) | null
   const m = insertados?.[0];
   if (!m) return null; // duplicado (Meta reenvía webhooks) o eco de un mensaje que mandamos nosotros
 
+  // La media se baja siempre (aunque no haya bot o atienda una persona), para verla y escucharla en la bandeja.
+  const bajarMedia = async () => {
+    if (e.media) await guardarMedia(c, conv.bot_id, m.id).catch((err) => console.error("[media]", err.message));
+  };
   if (e.eco) {
     // Alguien del equipo respondió desde la app oficial: el chat pasa a modo humano.
     await q(db().from("conversaciones").update({ estado: "humano", ultimo_humano: ahora(), ultimo_mensaje: ahora() }).eq("id", conv.id));
-    return null;
+    return e.media ? bajarMedia : null;
   }
   await q(db().from("conversaciones").update({ ultimo_cliente: ahora(), ultimo_mensaje: ahora(), no_leidos: conv.no_leidos + 1 }).eq("id", conv.id));
   await q(db().from("contactos").update({ ultimo_mensaje: ahora() }).eq("id", ct.id));
-  return () => procesar(conv.id, m.id, true);
+  return async () => {
+    await bajarMedia();
+    await procesar(conv.id, m.id, true);
+  };
 }
 
 async function asegurarContacto(c: Canal, e: Pick<Entrante, "contactoExterno" | "nombre" | "telefono">): Promise<Contacto> {
@@ -203,8 +229,6 @@ export async function procesar(convId: string, mensajeId: number, real: boolean)
   if (real && (b.naturalidad?.leido ?? true) && conv.estado === "bot") {
     await emisor.leido(ct, msg.meta_id, b.naturalidad?.escribiendo ?? true);
   }
-  if (msg.media) await procesarMedia(emisor, emp, b, msg).catch((e) => console.error("[media]", e.message));
-
   if (real) {
     // Anti-abuso: demasiados mensajes por minuto.
     const n = await rpc<number>("mensajes_ultimo_minuto", { p_conversacion: conv.id }).catch(() => 0);
@@ -317,36 +341,61 @@ async function enviarAudio(emisor: Emisor, emp: Empresa, b: Bot, conv: Conversac
   await guardarSaliente(conv, "bot", null, "audio", texto, { path: ruta, bucket: "publico", mime: "audio/mpeg" }, null, metaId);
 }
 
-/** Descarga la media de un mensaje, la guarda en Storage y transcribe audios. */
-async function procesarMedia(emisor: Emisor, emp: Empresa, b: Bot, msg: Mensaje) {
+const EXTENSIONES: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "image/gif": "gif",
+  "application/pdf": "pdf",
+  "audio/ogg": "ogg",
+  "audio/mpeg": "mp3",
+  "audio/mp4": "m4a",
+  "audio/aac": "aac",
+  "audio/amr": "amr",
+  "audio/wav": "wav",
+  "video/mp4": "mp4",
+  "video/3gpp": "3gp",
+};
+
+export function extension(mime: string, nombre?: string | null): string {
+  const tipo = mime.split(";")[0].trim();
+  return EXTENSIONES[tipo] ?? nombre?.split(".").pop()?.toLowerCase() ?? (tipo.startsWith("audio/") ? "ogg" : tipo.startsWith("video/") ? "mp4" : "bin");
+}
+
+/**
+ * Descarga la media de un mensaje (imagen, audio, video, documento, sticker), la guarda en Storage
+ * para verla y escucharla desde la bandeja, y transcribe los audios del cliente para el bot.
+ */
+export async function guardarMedia(c: Canal, botId: string | null, mensajeId: number): Promise<void> {
+  const msg = await una<Mensaje>("mensajes", String(mensajeId), "mensaje");
   const media = msg.media ?? {};
   if (media.path || media.sin_descarga) return;
   let datos: ArrayBuffer;
   let mime: string;
   if (media.meta_id) {
-    ({ datos, mime } = await emisor.bajarMedia(media.meta_id));
+    ({ datos, mime } = await new WhatsApp(c.id_externo, await tokenCanal(c)).bajarMedia(media.meta_id));
   } else if (media.url) {
     const r = await fetch(media.url);
-    datos = await r.arrayBuffer();
+    if (!r.ok) throw new Error(`no se pudo bajar la media (${r.status})`);
     mime = r.headers.get("content-type") ?? media.mime ?? "application/octet-stream";
+    // Un link vencido suele devolver una página de error: no se guarda como si fuera el archivo.
+    if (mime.startsWith("text/html")) throw new Error("el link de la media devolvió una página en vez del archivo");
+    datos = await r.arrayBuffer();
   } else return;
-  const tipo = mime.split(";")[0];
-  const ext = ({ "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "application/pdf": "pdf" } as Record<string, string>)[tipo] ?? (tipo.startsWith("audio/") ? "ogg" : tipo.startsWith("video/") ? "mp4" : "bin");
-  const ruta = `${emp.id}/${msg.conversacion_id}/${msg.id}.${ext}`;
-  await subir("media", ruta, mime, datos);
-  const nueva: Record<string, any> = { ...media, path: ruta, mime };
-  let texto = msg.texto;
-  if (msg.tipo === "audio") {
+  const ruta = `${c.empresa_id}/${msg.conversacion_id}/${msg.id}.${extension(mime, media.nombre)}`;
+  await subir("media", ruta, mime.split(";")[0], datos);
+  const nueva: Record<string, any> = { ...media, path: ruta, bucket: "media", mime: mime.split(";")[0], peso: datos.byteLength };
+  if (msg.tipo === "audio" && msg.autor === "cliente") {
     try {
       const t = await transcribir(datos, mime);
-      await registrarUso(emp.id, b.id, "groq", "whisper-large-v3-turbo", { segundos: t.segundos }, costoTranscripcion(t.segundos));
+      await registrarUso(c.empresa_id, botId, "groq", "whisper-large-v3-turbo", { segundos: t.segundos }, costoTranscripcion(t.segundos));
       nueva.transcripcion = t.texto;
-      texto = t.texto;
+      nueva.segundos = t.segundos;
     } catch (e: any) {
       console.error("[transcripción]", e.message);
     }
   }
-  await q(db().from("mensajes").update({ media: nueva, texto }).eq("id", msg.id));
+  await q(db().from("mensajes").update({ media: nueva }).eq("id", msg.id));
 }
 
 /** Pasa la conversación a humanos y avisa al equipo. */
@@ -547,6 +596,44 @@ export async function enviarHumano(convId: string, texto: string, usuarioId: str
   const ct = await contacto(conv.contacto_id);
   const emisor = await Emisor.de(conv.canal_id ? await canal(conv.canal_id) : null);
   await enviarYGuardar(emisor, conv, ct, { tipo: "texto", texto }, "humano", usuarioId);
+  if (conv.estado !== "humano") await q(db().from("conversaciones").update({ estado: "humano", asignado_a: conv.asignado_a ?? usuarioId }).eq("id", convId));
+}
+
+export type TipoArchivo = "imagen" | "audio" | "video" | "documento";
+
+export function tipoDeMime(mime: string): TipoArchivo {
+  if (mime.startsWith("image/")) return "imagen";
+  if (mime.startsWith("audio/")) return "audio";
+  if (mime.startsWith("video/")) return "video";
+  return "documento";
+}
+
+/** Archivo enviado por una persona del equipo desde la bandeja (imagen, audio, video o documento). */
+export async function enviarArchivoHumano(convId: string, datos: ArrayBuffer, mime: string, nombre: string, texto: string, usuarioId: string): Promise<void> {
+  const conv = await conversacion(convId);
+  if (!ventanaAbierta(conv)) throw new Error("Pasaron más de 24 h desde el último mensaje del cliente: Meta solo permite enviar plantillas aprobadas.");
+  const ct = await contacto(conv.contacto_id);
+  const c = conv.canal_id ? await canal(conv.canal_id) : null;
+  const tipo = tipoDeMime(mime);
+  const ruta = `${conv.empresa_id}/${conv.id}/equipo-${crypto.randomUUID()}.${extension(mime, nombre)}`;
+  await subir("media", ruta, mime, datos);
+  const media = { path: ruta, bucket: "media", mime, nombre, peso: datos.byteLength };
+  let metaId: string | null = null;
+  let error: string | null = null;
+  if (c) {
+    try {
+      // Meta baja el archivo desde un link firmado que vence en una hora.
+      const { urlFirmada } = await import("./db");
+      metaId = await (await Emisor.de(c)).archivo(ct, tipo, await urlFirmada("media", ruta, 3600), nombre, texto);
+    } catch (e: any) {
+      error = e.message;
+    }
+  }
+  const id = await guardarSaliente(conv, "humano", usuarioId, tipo, texto || null, media, null, metaId);
+  if (error) {
+    await db().from("mensajes").update({ estado: "fallido", error }).eq("id", id);
+    throw new Error(error);
+  }
   if (conv.estado !== "humano") await q(db().from("conversaciones").update({ estado: "humano", asignado_a: conv.asignado_a ?? usuarioId }).eq("id", convId));
 }
 

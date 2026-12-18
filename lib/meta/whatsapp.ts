@@ -104,6 +104,19 @@ export class WhatsApp {
     return this.post({ to: para, type: "image", image: { link: url, caption: texto } });
   }
 
+  video(para: string, url: string, texto?: string) {
+    return this.post({ to: para, type: "video", video: { link: url, caption: texto } });
+  }
+
+  documento(para: string, url: string, nombre: string, texto?: string) {
+    return this.post({ to: para, type: "document", document: { link: url, filename: nombre, caption: texto } });
+  }
+
+  /** Audio por link (formatos que acepta WhatsApp: ogg/opus, mp3, m4a, aac, amr). */
+  audioLink(para: string, url: string) {
+    return this.post({ to: para, type: "audio", audio: { link: url } });
+  }
+
   ubicacion(para: string, nombre: string, direccion: string, lat: number, lng: number) {
     return this.post({ to: para, type: "location", location: { latitude: lat, longitude: lng, name: nombre, address: direccion } });
   }

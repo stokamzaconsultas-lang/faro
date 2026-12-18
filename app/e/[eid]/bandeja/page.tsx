@@ -24,6 +24,8 @@ const FILTROS: [string, string][] = [
   ["cerradas", "Cerrados"],
 ];
 
+const ETIQUETA_MEDIA: Record<string, string> = { imagen: "📷 Foto", audio: "🎤 Audio", video: "🎬 Video", documento: "📎 Documento", sticker: "Sticker", ubicacion: "📍 Ubicación" };
+
 const icono = (t: string) => ({ whatsapp: "🟢", instagram: "🟣", messenger: "🔵", prueba: "🧪" })[t] ?? "💬";
 
 export default async function Bandeja({ params, searchParams }: { params: Promise<{ eid: string }>; searchParams: Promise<{ c?: string; f?: string; q?: string }> }) {
@@ -49,7 +51,7 @@ export default async function Bandeja({ params, searchParams }: { params: Promis
   if (convs.length) {
     const ms = await q<any[]>(db().from("mensajes").select("conversacion_id,texto,tipo,autor").in("conversacion_id", convs.map((x) => x.id)).neq("autor", "sistema").order("id", { ascending: false }).limit(400));
     for (const m of ms) {
-      if (!ultimos.has(m.conversacion_id)) ultimos.set(m.conversacion_id, `${m.autor === "bot" ? "🤖 " : m.autor === "humano" ? "Vos: " : ""}${m.texto ?? `[${m.tipo}]`}`);
+      if (!ultimos.has(m.conversacion_id)) ultimos.set(m.conversacion_id, `${m.autor === "bot" ? "🤖 " : m.autor === "humano" ? "Vos: " : ""}${m.texto ?? ETIQUETA_MEDIA[m.tipo] ?? `[${m.tipo}]`}`);
     }
   }
   const qs = (extra: string) => `/e/${eid}/bandeja?f=${f}${buscar ? `&q=${encodeURIComponent(buscar)}` : ""}${extra}`;
@@ -259,7 +261,7 @@ async function PanelChat({ eid, cid, tz, puede, volver }: { eid: string; cid: st
       <ScrollAlFinal id="mensajes" dependencia={mensajes.length} />
       {puede &&
         (ventana ? (
-          <Compositor accion={acc.enviar.bind(null, eid, cid)} atajos={atajos} placeholder="Escribí tu respuesta… (/atajo para respuestas rápidas)" sugerencia={conv.estado === "humano" ? conv.sugerencia : null} />
+          <Compositor adjuntos accion={acc.enviar.bind(null, eid, cid)} atajos={atajos} placeholder="Escribí tu respuesta… (/atajo para respuestas rápidas)" sugerencia={conv.estado === "humano" ? conv.sugerencia : null} />
         ) : (
           <div className="compositor">
             <div className="alerta aviso" style={{ margin: 0 }}>Pasaron más de 24 h desde el último mensaje del cliente: Meta solo permite enviar plantillas aprobadas (Campañas).</div>

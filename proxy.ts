@@ -31,5 +31,5 @@ export async function proxy(req: NextRequest) {
 
 export const config = {
   // Webhooks, cron, iCal y archivos estáticos no pasan por la sesión.
-  matcher: ["/((?!api/|ical/|_next/|icono\\.svg|manifest\\.webmanifest|sw\\.js|favicon\\.ico|.*\\.(?:png|jpg|svg|webp|avif)$).*)"],
+  matcher: ["/((?!api/|ical/|_next/|icono\\.svg|manifest\\.webmanifest|sw\\.js|favicon\\.ico|.*\\.(?:png|jpg|jpeg|gif|svg|webp|avif|mp3|wav|ogg|m4a|mp4|pdf)$).*)"],
 };

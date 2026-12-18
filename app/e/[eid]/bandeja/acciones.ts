@@ -17,7 +17,14 @@ export async function enviar(eid: string, cid: string, _p: Resultado | null, f: 
     const s = await exigir(eid, "operar");
     await convDe(eid, cid);
     const t = texto(f, "texto");
-    if (!t) return mal("Escribí un mensaje.");
+    const archivo = f.get("archivo");
+    if (archivo instanceof File && archivo.size > 0) {
+      if (archivo.size > 4_000_000) return mal("El archivo pesa más de 4 MB.");
+      const mime = archivo.type || "application/octet-stream";
+      await motor.enviarArchivoHumano(cid, await archivo.arrayBuffer(), mime, archivo.name || "archivo", t, s.usuarioId);
+      return ok("Enviado.");
+    }
+    if (!t) return mal("Escribí un mensaje o adjuntá un archivo.");
     await motor.enviarHumano(cid, t, s.usuarioId);
     return ok("Enviado.");
   });
